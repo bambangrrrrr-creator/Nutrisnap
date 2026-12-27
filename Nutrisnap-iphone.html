@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NutriSnap" />
+  <meta name="theme-color" content="#f2f2f7" />
+  <title>NutriSnap iPhone</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-alt: #f7f7fa;
+      --text: #000000;
+      --muted: #6c6c70;
+      --separator: rgba(60, 60, 67, 0.14);
+      --green: #34c759;
+      --blue: #007aff;
+      --orange: #ff9500;
+      --pink: #ff2d55;
+      --teal: #30b0c7;
+      --red: #ff3b30;
+      --radius: 16px;
+      --tab-h: 58px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 28px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Frosted Glass Navigation Bar */
+    .ios-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+      background: rgba(242, 242, 247, 0.84);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid var(--separator);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ios-header h1 { margin: 0; font-size: 1.32rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    .mode-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 199, 89, 0.16);
+      color: #1c7c35;
+    }
+    .mode-pill.warn { background: rgba(255, 149, 0, 0.18); color: #9c5700; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-title { margin: 0; font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; }
+
+    /* Prevent iOS Safari zoom: font-size >= 16px */
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 16px !important;
+      color: var(--text);
+    }
+
+    .ios-date {
+      border: none;
+      background: var(--bg);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 14px !important;
+      font-weight: 500;
+    }
+
+    /* Ring Hero */
+    .ring-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 14px 0 16px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      flex-shrink: 0;
+    }
+    .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .ring-center strong { font-size: 1.48rem; line-height: 1.1; letter-spacing: -0.02em; }
+    .ring-center span { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .ring-stats { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.88rem; }
+    .stat-row span { color: var(--muted); }
+
+    .macro-list { display: flex; flex-direction: column; gap: 11px; }
+    .macro-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .macro-row strong { color: var(--text); font-weight: 600; }
+    .bar-bg { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* iOS Buttons */
+    .ios-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 0 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .ios-btn:active { opacity: 0.75; }
+    .ios-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ios-btn-green { background: var(--green); color: #fff; }
+    .ios-btn-blue { background: var(--blue); color: #fff; }
+    .ios-btn-tinted { background: rgba(0, 122, 255, 0.12); color: var(--blue); }
+    .ios-btn-gray { background: var(--bg); color: var(--text); }
+    .ios-btn-red { background: rgba(255, 59, 48, 0.12); color: var(--red); }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .picker-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--separator);
+      border-radius: 16px;
+      padding: 20px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .picker-tile:active { background: #e9e9ef; }
+    .picker-tile .ico { font-size: 1.75rem; display: block; margin-bottom: 6px; }
+    .picker-tile strong { font-size: 0.92rem; display: block; }
+    .picker-tile span { font-size: 0.74rem; color: var(--muted); }
+
+    .preview-card { margin-top: 12px; text-align: center; }
+    .preview-card img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 0.5px solid var(--separator);
+    }
+
+    .status { font-size: 0.84rem; color: var(--muted); margin-top: 10px; min-height: 1.2em; }
+    .status.error { color: var(--red); }
+
+    /* Inset Form List */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.span-2 { grid-column: span 2; }
+    .field label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 0.5px solid var(--separator);
+      border-radius: 12px;
+      background: var(--surface-alt);
+    }
+    .field textarea { min-height: 62px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .footnote { font-size: 0.76rem; color: var(--muted); margin-top: 8px; line-height: 1.4; display: block; }
+    .warn-box {
+      background: rgba(255, 149, 0, 0.14);
+      color: #824900;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* Meal Rows */
+    .entry {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .entry:last-child { border-bottom: none; padding-bottom: 0; }
+    .thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--bg);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+    .entry-body { flex: 1; min-width: 0; }
+    .entry-title { margin: 0; font-size: 0.96rem; font-weight: 600; letter-spacing: -0.01em; }
+    .entry-meta { font-size: 0.76rem; color: var(--muted); margin: 2px 0 4px; }
+    .entry-macros { font-size: 0.8rem; color: #3a3a3c; }
+    .entry-note { font-size: 0.74rem; color: var(--muted); margin-top: 3px; font-style: italic; }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 20px 8px; }
+
+    /* iOS Frosted Tab Bar */
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border-top: 0.5px solid var(--separator);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #8e8e93;
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+    .tab-btn .ico { font-size: 1.35rem; line-height: 1.15; }
+    .tab-btn.active { color: var(--green); }
+
+    /* Bottom Sheet Settings */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.36);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      border-radius: 22px 22px 0 0;
+      padding: 10px 16px calc(env(safe-area-inset-bottom) + 24px);
+    }
+    .grabber {
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(60, 60, 67, 0.28);
+      margin: 0 auto 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(env(safe-area-inset-top) + 64px);
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(28, 28, 30, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="ios-header">
+    <h1 id="headerTitle">Hari Ini</h1>
+    <div class="header-right">
+      <span class="mode-pill warn" id="modePill">Simulasi</span>
+      <button type="button" class="link-btn" id="openSettingsBtn">Atur</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TAB 1: HARI INI -->
+    <section id="viewToday">
+      <div class="group-card">
+        <div class="row-between">
+          <h2 class="section-title">Ringkasan Kalori</h2>
+          <input type="date" id="selectedDate" class="ios-date" />
+        </div>
+
+        <div class="ring-hero">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 128 128" aria-label="Progress Kalori">
+              <circle cx="64" cy="64" r="54" fill="none" stroke="#e5e5ea" stroke-width="12" />
+              <circle id="ringProgress" cx="64" cy="64" r="54" fill="none" stroke="#34c759" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292"
+                style="transition: stroke-dashoffset 0.35s ease, stroke 0.2s ease;" />
+            </svg>
+            <div class="ring-center">
+              <strong id="sumCal">0</strong>
+              <span>kkal</span>
+            </div>
+          </div>
+
+          <div class="ring-stats">
+            <div class="stat-row"><span>Target</span><strong id="targetCalLabel">2000 kkal</strong></div>
+            <div class="stat-row"><span>Sisa</span><strong id="remainCalLabel">2000 kkal</strong></div>
+            <div class="stat-row"><span>Makanan</span><strong id="todayCountLabel">0 item</strong></div>
+          </div>
+        </div>
+
+        <div class="macro-list">
+          <div class="macro-row">
+            <label><span>Protein</span><span><strong id="sumProtein">0</strong> / <span id="tProtein">75</span> g</span></label>
+            <div class="bar-bg"><div class="bar-fill" id="barProtein" style="background: var(--blue);"></div></div>
+          </div>
+          <div class="macro-row">
+            <label><span>Karbohidrat</span><span><strong id="sumCarbs">0</strong> / <span id="tCarbs">250</span> g</span></label>
+            <div class="bar-bg"><div class="bar-fill" id="barCarbs" style="background: var(--orange);"></div></div>
+          </div>
+          <div class="macro-row">
+            <label><span>Lemak</span><span><strong id="sumFat">0</strong> / <span id="tFat">65</span> g</span></label>
+            <div class="bar-bg"><div class="bar-fill" id="barFat" style="background: var(--pink);"></div></div>
+          </div>
+          <div class="macro-row">
+            <label><span>Serat</span><span><strong id="sumFiber">0</strong> / <span id="tFiber">28</span> g</span></label>
+            <div class="bar-bg"><div class="bar-fill" id="barFiber" style="background: var(--teal);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-card">
+        <div class="row-between" style="margin-bottom: 6px;">
+          <h2 class="section-title">Catatan Terbaru</h2>
+          <button type="button" class="link-btn" id="seeAllLogBtn" style="font-size: 0.9rem;">Semua</button>
+        </div>
+        <div id="todayQuickList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCAN -->
+    <section id="viewScan" class="hidden">
+      <div class="group-card">
+        <h2 class="section-title">Foto Makanan</h2>
+        <span class="footnote">Foto dari kamera iPhone (termasuk HEIC) otomatis dikonversi &amp; dikompres ke JPEG agar ringan.</span>
+
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="galleryInput" accept="image/*" class="hidden" />
+
+        <div class="picker-grid" id="pickerGrid">
+          <button type="button" class="picker-tile" id="btnCamera">
+            <span class="ico">📸</span>
+            <strong>Ambil Foto</strong>
+            <span>Kamera belakang</span>
+          </button>
+          <button type="button" class="picker-tile" id="btnGallery">
+            <span class="ico">🖼️</span>
+            <strong>Perpustakaan</strong>
+            <span>Galeri Foto</span>
+          </button>
+        </div>
+
+        <div class="preview-card hidden" id="previewCard">
+          <img id="photoPreview" alt="Preview foto makanan" />
+          <div class="btn-row">
+            <button type="button" class="ios-btn ios-btn-green" id="analyzeBtn">Analisis Foto</button>
+            <button type="button" class="ios-btn ios-btn-gray" id="clearPhotoBtn">Ganti</button>
+          </div>
+        </div>
+
+        <div class="status" id="scanStatus"></div>
+
+        <div style="margin-top: 12px;">
+          <button type="button" class="ios-btn ios-btn-tinted" id="toggleManualBtn">+ Input Manual</button>
+        </div>
+      </div>
+
+      <form id="mealForm" class="group-card hidden">
+        <h2 class="section-title">Detail Gizi</h2>
+        <div class="grid-2">
+          <div class="field span-2">
+            <label for="foodName">Nama Makanan</label>
+            <input type="text" id="foodName" placeholder="Contoh: Nasi goreng ayam telur" required />
+          </div>
+          <div class="field">
+            <label for="mealType">Waktu Makan</label>
+            <select id="mealType">
+              <option value="Sarapan">Sarapan</option>
+              <option value="Makan Siang" selected>Makan Siang</option>
+              <option value="Makan Malam">Makan Malam</option>
+              <option value="Camilan">Camilan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="foodPortion">Porsi (g)</label>
+            <input type="number" id="foodPortion" min="0" step="1" placeholder="300" />
+          </div>
+          <div class="field">
+            <label for="foodCal">Kalori (kkal)</label>
+            <input type="number" id="foodCal" min="0" step="1" required />
+          </div>
+          <div class="field">
+            <label for="foodProtein">Protein (g)</label>
+            <input type="number" id="foodProtein" min="0" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="foodCarbs">Karbohidrat (g)</label>
+            <input type="number" id="foodCarbs" min="0" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="foodFat">Lemak (g)</label>
+            <input type="number" id="foodFat" min="0" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="foodFiber">Serat (g)</label>
+            <input type="number" id="foodFiber" min="0" step="0.1" />
+          </div>
+          <div class="field span-2">
+            <label for="foodNotes">Catatan (opsional)</label>
+            <textarea id="foodNotes" placeholder="Contoh: perkiraan minyak sedang"></textarea>
+          </div>
+        </div>
+        <span class="footnote">Estimasi dari foto tidak selalu presisi (minyak, gula, dan berat bersih sulit terlihat). Sesuaikan angka bila perlu.</span>
+        <div class="btn-row">
+          <button type="submit" class="ios-btn ios-btn-green">Simpan</button>
+          <button type="button" class="ios-btn ios-btn-gray" id="cancelFormBtn">Batal</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: RIWAYAT -->
+    <section id="viewLog" class="hidden">
+      <div class="group-card">
+        <div class="row-between">
+          <h2 class="section-title">Riwayat</h2>
+          <input type="date" id="logDate" class="ios-date" />
+        </div>
+        <div class="row-between" style="margin-top: 10px;">
+          <span class="footnote" style="margin: 0;" id="logCount">0 item</span>
+          <strong style="font-size: 0.9rem;" id="logTotalBadge">0 kkal</strong>
+        </div>
+        <div id="logList" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="group-card">
+        <h2 class="section-title">Cadangan Data (JSON)</h2>
+        <span class="footnote">Disarankan rutin Export JSON agar data aman meski cache Safari dibersihkan. File backup tidak menyimpan API Key pribadi.</span>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+        <div class="btn-row">
+          <button type="button" class="ios-btn ios-btn-tinted" id="exportBtn">Export</button>
+          <button type="button" class="ios-btn ios-btn-gray" id="importBtn">Import</button>
+        </div>
+        <div style="margin-top: 10px;">
+          <button type="button" class="ios-btn ios-btn-red" id="clearDayBtn">Hapus Semua di Tanggal Ini</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- iOS Tab Bar -->
+  <nav class="tab-bar">
+    <button type="button" class="tab-btn active" data-tab="today">
+      <span class="ico">◎</span><span>Hari Ini</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="scan">
+      <span class="ico">＋</span><span>Scan</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="log">
+      <span class="ico">▤</span><span>Riwayat</span>
+    </button>
+  </nav>
+
+  <!-- iOS Settings Bottom Sheet -->
+  <div class="sheet-overlay hidden" id="settingsOverlay">
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="row-between" style="margin-bottom: 12px;">
+        <button type="button" class="link-btn" id="closeSettingsBtn">Batal</button>
+        <strong style="font-size: 1rem;">Pengaturan</strong>
+        <button type="button" class="link-btn" id="saveSettingsBtn" style="font-weight: 700;">Simpan</button>
+      </div>
+
+      <div class="group-card">
+        <h2 class="section-title">Target Harian</h2>
+        <div class="grid-2">
+          <div class="field"><label for="goalCal">Kalori (kkal)</label><input type="number" id="goalCal" min="500" step="50" /></div>
+          <div class="field"><label for="goalProtein">Protein (g)</label><input type="number" id="goalProtein" min="10" /></div>
+          <div class="field"><label for="goalCarbs">Karbohidrat (g)</label><input type="number" id="goalCarbs" min="10" step="5" /></div>
+          <div class="field"><label for="goalFat">Lemak (g)</label><input type="number" id="goalFat" min="10" /></div>
+          <div class="field"><label for="goalFiber">Serat (g)</label><input type="number" id="goalFiber" min="5" /></div>
+        </div>
+      </div>
+
+      <div class="group-card">
+        <h2 class="section-title">Analisis AI</h2>
+        <div class="field" style="margin-top: 10px;">
+          <label for="aiMode">Mode</label>
+          <select id="aiMode">
+            <option value="demo">Mode Simulasi (tanpa API)</option>
+            <option value="gemini">API Key Gemini Pribadi</option>
+            <option value="backend">Endpoint Backend Sendiri</option>
+          </select>
+        </div>
+
+        <div id="directKeyGroup" class="hidden" style="margin-top: 12px;">
+          <div class="field">
+            <label for="geminiApiKey">Gemini API Key</label>
+            <input type="password" id="geminiApiKey" autocomplete="off" placeholder="Tempel API key pribadi" />
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label for="geminiModel">ID Model Vision</label>
+            <input type="text" id="geminiModel" placeholder="ID model vision aktif dari dokumentasi" />
+            <span class="footnote">Gunakan ID model yang mendukung input gambar dari Google AI Studio.</span>
+          </div>
+          <div class="warn-box">
+            Khusus pemakaian pribadi di iPhone sendiri. API key tersimpan lokal di browser ini—jangan bagikan link/file yang berisi key kamu.
+          </div>
+        </div>
+
+        <div id="endpointGroup" class="hidden" style="margin-top: 12px;">
+          <div class="field">
+            <label for="apiEndpoint">URL Endpoint Backend</label>
+            <input type="url" id="apiEndpoint" placeholder="https://server-kamu.com/api/analyze-food" />
+            <span class="footnote">POST JSON <code>{ imageBase64, mimeType }</code> → JSON gizi.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const STORAGE_ENTRIES = 'nutrisnap_entries_v1';
+    const STORAGE_SETTINGS = 'nutrisnap_settings_v1';
+    const RING_CIRC = 339.292;
+
+    const DEFAULT_SETTINGS = {
+      calories: 2000,
+      protein: 75,
+      carbs: 250,
+      fat: 65,
+      fiber: 28,
+      aiMode: 'demo',
+      geminiApiKey: '',
+      geminiModel: '',
+      apiEndpoint: ''
+    };
+
+    const DEMO_FOODS = [
+      { name: 'Nasi Goreng Ayam + Telur Ceplok', portion: 320, calories: 580, protein: 22, carbs: 68, fat: 24, fiber: 3.5, notes: 'Data simulasi' },
+      { name: 'Soto Ayam + Nasi Putih', portion: 420, calories: 410, protein: 24, carbs: 50, fat: 12, fiber: 3, notes: 'Data simulasi' },
+      { name: 'Gado-Gado Bumbu Kacang + Lontong', portion: 340, calories: 430, protein: 16, carbs: 48, fat: 19, fiber: 8, notes: 'Data simulasi' },
+      { name: 'Ayam Bakar + Nasi + Lalapan', portion: 350, calories: 520, protein: 34, carbs: 56, fat: 16, fiber: 4, notes: 'Data simulasi' },
+      { name: 'Sate Ayam (10 tusuk) + Lontong', portion: 290, calories: 470, protein: 29, carbs: 42, fat: 20, fiber: 2.5, notes: 'Data simulasi' }
+    ];
+
+    const el = (id) => document.getElementById(id);
+    let settings = loadJSON(STORAGE_SETTINGS, DEFAULT_SETTINGS);
+    let entries = loadJSON(STORAGE_ENTRIES, []);
+    let currentThumb = '';
+    let currentUploadBase64 = '';
+    let demoIndex = 0;
+    let toastTimer = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return Array.isArray(fallback) ? [] : { ...fallback };
+        const parsed = JSON.parse(raw);
+        return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : []) : { ...fallback, ...parsed };
+      } catch {
+        return Array.isArray(fallback) ? [] : { ...fallback };
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        showToast('Penyimpanan Safari penuh. Export backup lalu hapus catatan lama.');
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function getTodayLocal() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTimeLocal() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function round1(v) { return Math.round((Number(v) || 0) * 10) / 10; }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    // Generate PNG apple-touch-icon (iOS ignores SVG for Home Screen icon)
+    function injectAppleTouchIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 180, 180);
+        g.addColorStop(0, '#34c759');
+        g.addColorStop(1, '#1f9e44');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 92px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('N', 90, 96);
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.href = c.toDataURL('image/png');
+        document.head.appendChild(link);
+      } catch {}
+    }
+
+    function switchTab(tab) {
+      el('viewToday').classList.toggle('hidden', tab !== 'today');
+      el('viewScan').classList.toggle('hidden', tab !== 'scan');
+      el('viewLog').classList.toggle('hidden', tab !== 'log');
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      el('headerTitle').textContent = { today: 'Hari Ini', scan: 'Scan Makanan', log: 'Riwayat' }[tab] || 'Hari Ini';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateModePill() {
+      const p = el('modePill');
+      if (settings.aiMode === 'gemini' && settings.geminiApiKey && settings.geminiModel) {
+        p.textContent = 'Gemini';
+        p.className = 'mode-pill';
+      } else if (settings.aiMode === 'backend' && settings.apiEndpoint) {
+        p.textContent = 'Backend';
+        p.className = 'mode-pill';
+      } else {
+        p.textContent = 'Simulasi';
+        p.className = 'mode-pill warn';
+      }
+    }
+
+    function toggleAiFields() {
+      const m = el('aiMode').value;
+      el('directKeyGroup').classList.toggle('hidden', m !== 'gemini');
+      el('endpointGroup').classList.toggle('hidden', m !== 'backend');
+    }
+
+    function syncSettingsUI() {
+      el('goalCal').value = settings.calories;
+      el('goalProtein').value = settings.protein;
+      el('goalCarbs').value = settings.carbs;
+      el('goalFat').value = settings.fat;
+      el('goalFiber').value = settings.fiber;
+      el('aiMode').value = settings.aiMode || 'demo';
+      el('geminiApiKey').value = settings.geminiApiKey || '';
+      el('geminiModel').value = settings.geminiModel || '';
+      el('apiEndpoint').value = settings.apiEndpoint || '';
+      toggleAiFields();
+      updateModePill();
+    }
+
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca foto.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format foto tidak bisa dibaca. Coba buka lewat Safari.'));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseNutritionJson(rawText) {
+      const cleaned = String(rawText || '').replace(/```json|```/gi, '').trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start === -1 || end === -1) throw new Error('Respons AI bukan JSON valid.');
+      const obj = JSON.parse(cleaned.slice(start, end + 1));
+      const protein = round1(obj.protein);
+      const carbs = round1(obj.carbs);
+      const fat = round1(obj.fat);
+      const rawCal = Math.round(Number(obj.calories) || 0);
+      return {
+        name: String(obj.name || 'Makanan'),
+        portion: Math.round(Number(obj.portion) || 0),
+        calories: rawCal > 0 ? rawCal : Math.round(protein * 4 + carbs * 4 + fat * 9),
+        protein, carbs, fat,
+        fiber: round1(obj.fiber),
+        notes: String(obj.notes || '')
+      };
+    }
+
+    async function callGeminiDirect(base64) {
+      const key = settings.geminiApiKey.trim();
+      const model = settings.geminiModel.trim();
+      if (!key || !model) throw new Error('Isi API Key dan ID Model di menu Atur.');
+      const prompt = [
+        'Analisis foto makanan ini dalam Bahasa Indonesia.',
+        'Estimasi total kandungan gizi satu porsi yang terlihat.',
+        'Balas HANYA JSON murni tanpa teks lain:',
+        '{"name":"Nama makanan","portion":300,"calories":500,"protein":20,"carbs":60,"fat":18,"fiber":4,"notes":"Asumsi porsi/minyak"}'
+      ].join(' ');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }],
+          generationConfig: { temperature: 0.2 }
+        })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error?.message || `HTTP ${res.status}`);
+      return parseNutritionJson(body?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+    }
+
+    async function callBackendEndpoint(base64) {
+      const url = settings.apiEndpoint.trim();
+      if (!url) throw new Error('URL Endpoint Backend belum diisi di menu Atur.');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageBase64: base64, mimeType: 'image/jpeg' })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return parseNutritionJson(JSON.stringify(await res.json()));
+    }
+
+    function setScanStatus(msg, isError = false) {
+      const s = el('scanStatus');
+      s.textContent = msg;
+      s.className = isError ? 'status error' : 'status';
+    }
+
+    function fillForm(data) {
+      el('foodName').value = data.name || '';
+      el('foodPortion').value = data.portion || '';
+      el('foodCal').value = Math.round(Number(data.calories) || 0);
+      el('foodProtein').value = round1(data.protein);
+      el('foodCarbs').value = round1(data.carbs);
+      el('foodFat').value = round1(data.fat);
+      el('foodFiber').value = round1(data.fiber);
+      el('foodNotes').value = data.notes || '';
+      el('mealForm').classList.remove('hidden');
+    }
+
+    function clearPhoto() {
+      currentThumb = '';
+      currentUploadBase64 = '';
+      el('cameraInput').value = '';
+      el('galleryInput').value = '';
+      el('photoPreview').src = '';
+      el('previewCard').classList.add('hidden');
+      el('pickerGrid').classList.remove('hidden');
+    }
+
+    function entryHtml(item) {
+      const thumb = item.thumb
+        ? `<img class="thumb" src="${escapeHtml(item.thumb)}" alt="${escapeHtml(item.name)}" />`
+        : `<div class="thumb">🍽️</div>`;
+      const portion = item.portion ? ` · ~${escapeHtml(item.portion)}g` : '';
+      const note = item.notes ? `<div class="entry-note">${escapeHtml(item.notes)}</div>` : '';
+      return `
+        <div class="entry">
+          ${thumb}
+          <div class="entry-body">
+            <p class="entry-title">${escapeHtml(item.name)}</p>
+            <div class="entry-meta">${escapeHtml(item.mealType)} · ${escapeHtml(item.time)}${portion}</div>
+            <div class="entry-macros">
+              <strong>${Math.round(Number(item.calories) || 0)} kkal</strong> ·
+              P ${round1(item.protein)}g · K ${round1(item.carbs)}g · L ${round1(item.fat)}g · S ${round1(item.fiber)}g
+            </div>
+            ${note}
+          </div>
+          <button type="button" class="del-btn" data-id="${escapeHtml(item.id)}">Hapus</button>
+        </div>
+      `;
+    }
+
+    function renderBar(id, val, target) {
+      const pct = target > 0 ? Math.min(100, (val / target) * 100) : 0;
+      el(id).style.width = `${pct}%`;
+    }
+
+    function render() {
+      const dateStr = el('selectedDate').value;
+      const dayItems = entries.filter((x) => x.date === dateStr);
+      const totals = dayItems.reduce((a, x) => ({
+        calories: a.calories + (Number(x.calories) || 0),
+        protein: a.protein + (Number(x.protein) || 0),
+        carbs: a.carbs + (Number(x.carbs) || 0),
+        fat: a.fat + (Number(x.fat) || 0),
+        fiber: a.fiber + (Number(x.fiber) || 0)
+      }), { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
+
+      const cal = Math.round(totals.calories);
+      const diff = Math.round(settings.calories - cal);
+      const ratio = settings.calories > 0 ? Math.min(1, cal / settings.calories) : 0;
+
+      const ring = el('ringProgress');
+      ring.style.strokeDashoffset = String(RING_CIRC * (1 - ratio));
+      ring.style.stroke = cal > settings.calories ? '#ff3b30' : '#34c759';
+
+      el('sumCal').textContent = cal;
+      el('targetCalLabel').textContent = `${settings.calories} kkal`;
+      el('remainCalLabel').textContent = diff >= 0 ? `${diff} kkal` : `Lebih ${Math.abs(diff)} kkal`;
+      el('todayCountLabel').textContent = `${dayItems.length} item`;
+
+      el('sumProtein').textContent = round1(totals.protein);
+      el('sumCarbs').textContent = round1(totals.carbs);
+      el('sumFat').textContent = round1(totals.fat);
+      el('sumFiber').textContent = round1(totals.fiber);
+      el('tProtein').textContent = settings.protein;
+      el('tCarbs').textContent = settings.carbs;
+      el('tFat').textContent = settings.fat;
+      el('tFiber').textContent = settings.fiber;
+
+      renderBar('barProtein', totals.protein, settings.protein);
+      renderBar('barCarbs', totals.carbs, settings.carbs);
+      renderBar('barFat', totals.fat, settings.fat);
+      renderBar('barFiber', totals.fiber, settings.fiber);
+
+      el('todayQuickList').innerHTML = dayItems.length
+        ? dayItems.slice(0, 3).map(entryHtml).join('')
+        : '<div class="empty">Belum ada catatan makan hari ini. Ketuk tab Scan untuk mulai.</div>';
+
+      const logDate = el('logDate').value;
+      const logItems = entries.filter((x) => x.date === logDate);
+      const logCal = Math.round(logItems.reduce((s, x) => s + (Number(x.calories) || 0), 0));
+      el('logCount').textContent = `${logItems.length} item`;
+      el('logTotalBadge').textContent = `${logCal} kkal`;
+      el('logList').innerHTML = logItems.length
+        ? logItems.map(entryHtml).join('')
+        : '<div class="empty">Tidak ada catatan di tanggal ini.</div>';
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      try {
+        setScanStatus('Memproses foto...');
+        const [thumbUrl, uploadUrl] = await Promise.all([
+          compressImage(file, 160, 0.65),
+          compressImage(file, 800, 0.8)
+        ]);
+        currentThumb = thumbUrl;
+        currentUploadBase64 = uploadUrl.split(',')[1] || '';
+        el('photoPreview').src = uploadUrl;
+        el('pickerGrid').classList.add('hidden');
+        el('previewCard').classList.remove('hidden');
+        setScanStatus('Foto siap. Ketuk Analisis Foto.');
+      } catch (err) {
+        setScanStatus(err.message || 'Gagal memuat foto.', true);
+      }
+    }
+
+    // Bind events
+    const today = getTodayLocal();
+    el('selectedDate').value = today;
+    el('logDate').value = today;
+
+    el('selectedDate').addEventListener('change', (e) => { el('logDate').value = e.target.value; render(); });
+    el('logDate').addEventListener('change', (e) => { el('selectedDate').value = e.target.value; render(); });
+
+    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    el('seeAllLogBtn').addEventListener('click', () => switchTab('log'));
+
+    el('btnCamera').addEventListener('click', () => el('cameraInput').click());
+    el('btnGallery').addEventListener('click', () => el('galleryInput').click());
+    el('cameraInput').addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+    el('galleryInput').addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+    el('clearPhotoBtn').addEventListener('click', () => { clearPhoto(); setScanStatus(''); });
+
+    el('analyzeBtn').addEventListener('click', async () => {
+      if (!currentUploadBase64) return;
+      const btn = el('analyzeBtn');
+      btn.disabled = true;
+      try {
+        let result;
+        if (settings.aiMode === 'gemini') {
+          setScanStatus('Menganalisis dengan Gemini API...');
+          result = await callGeminiDirect(currentUploadBase64);
+          setScanStatus('Selesai. Koreksi bila perlu lalu ketuk Simpan.');
+        } else if (settings.aiMode === 'backend') {
+          setScanStatus('Mengirim foto ke server backend...');
+          result = await callBackendEndpoint(currentUploadBase64);
+          setScanStatus('Selesai. Koreksi bila perlu lalu ketuk Simpan.');
+        } else {
+          setScanStatus('Menjalankan simulasi...');
+          await new Promise((r) => setTimeout(r, 600));
+          result = DEMO_FOODS[demoIndex % DEMO_FOODS.length];
+          demoIndex += 1;
+          setScanStatus('Menampilkan hasil simulasi. Atur API Key/Backend di menu Atur untuk analisis AI.');
+        }
+        fillForm(result);
+      } catch (err) {
+        setScanStatus(`Gagal: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    el('toggleManualBtn').addEventListener('click', () => el('mealForm').classList.toggle('hidden'));
+    el('cancelFormBtn').addEventListener('click', () => { el('mealForm').reset(); el('mealForm').classList.add('hidden'); });
+
+    el('mealForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        date: el('selectedDate').value || getTodayLocal(),
+        time: getTimeLocal(),
+        mealType: el('mealType').value,
+        name: el('foodName').value.trim(),
+        portion: Number(el('foodPortion').value) || 0,
+        calories: Number(el('foodCal').value) || 0,
+        protein: Number(el('foodProtein').value) || 0,
+        carbs: Number(el('foodCarbs').value) || 0,
+        fat: Number(el('foodFat').value) || 0,
+        fiber: Number(el('foodFiber').value) || 0,
+        notes: el('foodNotes').value.trim(),
+        thumb: currentThumb
+      };
+      entries.unshift(entry);
+      saveJSON(STORAGE_ENTRIES, entries);
+      el('mealForm').reset();
+      el('mealForm').classList.add('hidden');
+      clearPhoto();
+      setScanStatus('');
+      render();
+      showToast(`Tersimpan: ${entry.name}`);
+      switchTab('today');
+    });
+
+    document.addEventListener('click', (e) => {
+      const del = e.target.closest('.del-btn');
+      if (!del) return;
+      entries = entries.filter((x) => x.id !== del.dataset.id);
+      saveJSON(STORAGE_ENTRIES, entries);
+      render();
+      showToast('Catatan dihapus.');
+    });
+
+    el('openSettingsBtn').addEventListener('click', () => { syncSettingsUI(); el('settingsOverlay').classList.remove('hidden'); });
+    el('closeSettingsBtn').addEventListener('click', () => el('settingsOverlay').classList.add('hidden'));
+    el('aiMode').addEventListener('change', toggleAiFields);
+    el('saveSettingsBtn').addEventListener('click', () => {
+      settings = {
+        calories: Math.max(500, Number(el('goalCal').value) || 2000),
+        protein: Math.max(10, Number(el('goalProtein').value) || 75),
+        carbs: Math.max(10, Number(el('goalCarbs').value) || 250),
+        fat: Math.max(10, Number(el('goalFat').value) || 65),
+        fiber: Math.max(5, Number(el('goalFiber').value) || 28),
+        aiMode: el('aiMode').value,
+        geminiApiKey: el('geminiApiKey').value.trim(),
+        geminiModel: el('geminiModel').value.trim(),
+        apiEndpoint: el('apiEndpoint').value.trim()
+      };
+      saveJSON(STORAGE_SETTINGS, settings);
+      updateModePill();
+      render();
+      el('settingsOverlay').classList.add('hidden');
+      showToast('Pengaturan disimpan.');
+    });
+
+    el('exportBtn').addEventListener('click', () => {
+      const safeSettings = { ...settings, geminiApiKey: '' };
+      const payload = { version: 1, exportedAt: new Date().toISOString(), settings: safeSettings, entries };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nutrisnap-backup-${getTodayLocal()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast('Backup JSON disiapkan.');
+    });
+
+    el('importBtn').addEventListener('click', () => el('importFile').click());
+    el('importFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.entries)) throw new Error('Format JSON tidak valid.');
+        const existingIds = new Set(entries.map((x) => x.id));
+        let added = 0;
+        data.entries.forEach((item) => {
+          if (item && item.id && !existingIds.has(item.id)) {
+            entries.push(item);
+            added += 1;
+          }
+        });
+        entries.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+        saveJSON(STORAGE_ENTRIES, entries);
+        render();
+        showToast(`Import selesai: ${added} catatan baru.`);
+      } catch (err) {
+        showToast(`Gagal import: ${err.message}`);
+      }
+      e.target.value = '';
+    });
+
+    el('clearDayBtn').addEventListener('click', () => {
+      const d = el('logDate').value;
+      if (!confirm(`Hapus semua catatan tanggal ${d}?`)) return;
+      entries = entries.filter((x) => x.date !== d);
+      saveJSON(STORAGE_ENTRIES, entries);
+      render();
+      showToast(`Catatan ${d} dihapus.`);
+    });
+
+    injectAppleTouchIcon();
+    syncSettingsUI();
+    render();
+  </script>
+</body>
+</html>
